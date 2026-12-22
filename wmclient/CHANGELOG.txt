@@ -1,10 +1,11 @@
-2.2.0 - December 22, 2026
+3.0.0 - December 22, 2026
 ----------------------------------------------
+- BREAKING: device mtime is now a Long (was Int), inherited from the WURFL Microservice Java client 3.0.0; lookup results expose it via the Java JSONDeviceData, and Scala does not narrow Long to Int automatically, so code reading device.mtime as an Int must use .toInt
 - Added getCacheStats() / resetCacheStats(), wrapping the WURFL Microservice Java client cache statistics API
 - Requests now send a "scala-wmclient-api-<version>" token in the User-Agent header, prepended to the Java client token
 - getApiVersion() now returns the Scala client's own version instead of forwarding the Java client's
-- Aligned the sbt and Maven builds (both now 2.2.0)
-- Updated the WURFL Microservice Java client dependency to 2.2.0
+- Aligned the sbt and Maven builds (both now 3.0.0)
+- Updated the WURFL Microservice Java client dependency to 3.0.0
 
 2.1.0
 ----------------------------------------------
