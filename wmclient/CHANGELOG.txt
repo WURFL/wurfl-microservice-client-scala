@@ -1,6 +1,6 @@
 2.2.0 - December 22, 2026
 ----------------------------------------------
-- Version bump to 2.2.0
+- Added getCacheStats() / resetCacheStats(), wrapping the WURFL Microservice Java client cache statistics API
 - Aligned the sbt and Maven builds (both now 2.2.0)
 - Updated the WURFL Microservice Java client dependency to 2.2.0
 

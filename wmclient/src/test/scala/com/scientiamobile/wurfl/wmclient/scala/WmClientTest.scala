@@ -418,6 +418,80 @@ class WmClientTest extends AnyFlatSpec with Matchers {
     _client.destroyConnection()
   }
 
+  it should "count cache hits and misses" in {
+    val client = createCachedTestClient(1000)
+    try {
+      client.resetCacheStats()
+      val ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 10_2_1 like Mac OS X) AppleWebKit/602.4.6 (KHTML, like Gecko) Version/10.0 Mobile/14D27 Safari/602.1"
+      // First user-agent lookup is a miss, the second (identical) is a cache hit
+      client.lookupUseragent(ua)
+      client.lookupUseragent(ua)
+      // Same for a device-id lookup
+      client.lookupDeviceId("nokia_generic_series40")
+      client.lookupDeviceId("nokia_generic_series40")
+
+      val stats = client.getCacheStats()
+      assert(stats.getUserAgentCacheHits == 1L)
+      assert(stats.getUserAgentCacheMisses == 1L)
+      assert(stats.getDeviceIdCacheHits == 1L)
+      assert(stats.getDeviceIdCacheMisses == 1L)
+      assert(stats.getLastResetTimestamp > 0)
+    } finally {
+      client.destroyConnection()
+    }
+  }
+
+  it should "not count cache hits or misses when caching is disabled" in {
+    _client = createTestClient()
+    try {
+      _client.lookupUseragent("Mozilla/5.0 (iPhone; CPU iPhone OS 10_2_1 like Mac OS X) AppleWebKit/602.4.6 (KHTML, like Gecko) Version/10.0 Mobile/14D27 Safari/602.1")
+      _client.lookupDeviceId("nokia_generic_series40")
+      val stats = _client.getCacheStats()
+      assert(stats.getUserAgentCacheHits == 0L)
+      assert(stats.getUserAgentCacheMisses == 0L)
+      assert(stats.getDeviceIdCacheHits == 0L)
+      assert(stats.getDeviceIdCacheMisses == 0L)
+    } finally {
+      _client.destroyConnection()
+    }
+  }
+
+  it should "reset cache statistics" in {
+    val client = createCachedTestClient(1000)
+    try {
+      client.lookupUseragent("Mozilla/5.0 (iPhone; CPU iPhone OS 10_2_1 like Mac OS X) AppleWebKit/602.4.6 (KHTML, like Gecko) Version/10.0 Mobile/14D27 Safari/602.1")
+      assert(client.getCacheStats().getUserAgentCacheMisses > 0)
+
+      client.resetCacheStats()
+      val stats = client.getCacheStats()
+      assert(stats.getUserAgentCacheHits == 0L)
+      assert(stats.getUserAgentCacheMisses == 0L)
+      assert(stats.getDeviceIdCacheHits == 0L)
+      assert(stats.getDeviceIdCacheMisses == 0L)
+      assert(stats.getLastResetTimestamp > 0)
+    } finally {
+      client.destroyConnection()
+    }
+  }
+
+  it should "reset cache statistics when caches are cleared" in {
+    val client = createCachedTestClient(1000)
+    try {
+      client.lookupUseragent("Mozilla/5.0 (iPhone; CPU iPhone OS 10_2_1 like Mac OS X) AppleWebKit/602.4.6 (KHTML, like Gecko) Version/10.0 Mobile/14D27 Safari/602.1")
+      assert(client.getCacheStats().getUserAgentCacheMisses > 0)
+
+      // Changing the requested capabilities clears the caches, which also resets the stats
+      client.setRequestedCapabilities(Array("brand_name"))
+      val stats = client.getCacheStats()
+      assert(stats.getUserAgentCacheHits == 0L)
+      assert(stats.getUserAgentCacheMisses == 0L)
+      assert(stats.getDeviceIdCacheHits == 0L)
+      assert(stats.getDeviceIdCacheMisses == 0L)
+    } finally {
+      client.destroyConnection()
+    }
+  }
+
 
   def createTestRequest(provideHeaders: Boolean): HttpServletRequest = {
 
