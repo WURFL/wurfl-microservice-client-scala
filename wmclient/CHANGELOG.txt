@@ -1,3 +1,9 @@
+2.2.0 - December 22, 2026
+----------------------------------------------
+- Version bump to 2.2.0
+- Aligned the sbt and Maven builds (both now 2.2.0)
+- Updated the WURFL Microservice Java client dependency to 2.2.0
+
 2.1.0
 ----------------------------------------------
 - First version: wrapped all methods from WURFL Microservice Java client
