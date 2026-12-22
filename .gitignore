@@ -1,0 +1,32 @@
+# Maven build output
+target/
+
+# sbt build output
+project/target/
+project/project/
+.bsp/
+
+# Scala / Metals / Bloop
+.bloop/
+.metals/
+metals.sbt
+
+# Compiled class files
+*.class
+
+# Log files
+*.log
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse
+.settings/
+.classpath
+.project
+
+# OS files
+.DS_Store

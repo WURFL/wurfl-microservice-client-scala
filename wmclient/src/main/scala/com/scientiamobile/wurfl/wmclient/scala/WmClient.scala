@@ -156,6 +156,20 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
    */
   def getActualCacheSizes(): Array[Int] = wmjclient.getActualCacheSizes
 
+  /**
+   * @return a snapshot of the cache hit/miss statistics for the user-agent and device-id caches.
+   *         Hits and misses are counted only while caching is enabled; the counters are reset by
+   *         resetCacheStats() and whenever the caches are cleared (requested capabilities change or
+   *         server data reload). The underlying Java client counters are thread-safe.
+   */
+  def getCacheStats(): com.scientiamobile.wurfl.wmclient.Model.JSONStatsData = wmjclient.getCacheStats
+
+  /**
+   * Resets the cache hit/miss counters to zero and stamps the last reset time with the current time.
+   * It only resets the statistics; it does not clear the cached data.
+   */
+  def resetCacheStats(): Unit = wmjclient.resetCacheStats()
+
 }
 
 object WmClient {
