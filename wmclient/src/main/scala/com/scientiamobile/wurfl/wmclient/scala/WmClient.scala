@@ -175,7 +175,7 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
 object WmClient {
 
   // Scala client's own API version. Keep in step with the version in pom.xml / build.sbt.
-  val API_VERSION: String = "2.2.0"
+  val API_VERSION: String = "3.0.0"
 
   def apply(scheme: String, host: String, port: String, baseUri: String): WmClient =
   // Prepend the Scala token so the WM server can tell Scala traffic apart from the wrapped Java client.
