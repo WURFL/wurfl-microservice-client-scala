@@ -97,6 +97,14 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
   def setCacheSize(size: Int) = wmjclient.setCacheSize(size)
 
   /**
+   * Sets the connection and transfer timeouts, in seconds, used on every request.
+   * A value &lt;= 0 selects the default (10s connection, 60s transfer). Forwards to the Java client.
+   * @param connection connection timeout in seconds
+   * @param transfer transfer timeout in seconds
+   */
+  def setHTTPTimeout(connection: Int, transfer: Int): Unit = wmjclient.setHTTPTimeout(connection, transfer)
+
+  /**
    * Sets the list of static capabilities that WURFL microservice client will return with each device detection request
    * @param staticCaps list of desired static capabilities
    */

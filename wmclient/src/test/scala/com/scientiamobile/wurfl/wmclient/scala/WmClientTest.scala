@@ -117,6 +117,16 @@ class WmClientTest extends AnyFlatSpec with Matchers {
     _client.destroyConnection()
   }
 
+  it should "set HTTP timeouts and keep working" in {
+    // setHTTPTimeout forwards to the Java client; custom and default (<= 0) values both leave the client usable.
+    _client = createTestClient()
+    _client.setHTTPTimeout(5, 15)
+    assert(_client.getInfo() != null)
+    _client.setHTTPTimeout(0, 0)
+    assert(_client.getInfo() != null)
+    _client.destroyConnection()
+  }
+
   it should "perform a device detection using a User-Agent as input" in {
     _client = createTestClient()
     val ua = "Mozilla/5.0 (Linux; Android 14; SM-S921N Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/134.0.6998.135 Mobile Safari/537.36 DaumApps/8.1.2 DaumDevice/mobile"
