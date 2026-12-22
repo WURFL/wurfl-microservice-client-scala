@@ -4,6 +4,7 @@
 - Added getCacheStats() / resetCacheStats(), wrapping the WURFL Microservice Java client cache statistics API
 - Requests now send a "scala-wmclient-api-<version>" token in the User-Agent header, prepended to the Java client token
 - getApiVersion() now returns the Scala client's own version instead of forwarding the Java client's
+- Added setHTTPTimeout(connection, transfer) (seconds; <= 0 selects the default), forwarding to the Java client, which now applies default timeouts of 10s connect / 60s transfer. Behaviour change: a request to an unresponsive server now fails instead of hanging
 - Aligned the sbt and Maven builds (both now 3.0.0)
 - Updated the WURFL Microservice Java client dependency to 3.0.0
 
