@@ -1,6 +1,8 @@
 2.2.0 - December 22, 2026
 ----------------------------------------------
 - Added getCacheStats() / resetCacheStats(), wrapping the WURFL Microservice Java client cache statistics API
+- Requests now send a "scala-wmclient-api-<version>" token in the User-Agent header, prepended to the Java client token
+- getApiVersion() now returns the Scala client's own version instead of forwarding the Java client's
 - Aligned the sbt and Maven builds (both now 2.2.0)
 - Updated the WURFL Microservice Java client dependency to 2.2.0
 
