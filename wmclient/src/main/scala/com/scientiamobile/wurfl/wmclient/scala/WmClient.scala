@@ -145,9 +145,9 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
   def getImportantHeaders(): Array[String] = wmjclient.getImportantHeaders
 
   /**
-   * @return this WURFL Microservice client version
+   * @return this WURFL Microservice Scala client version (owned by the Scala client, not forwarded from the Java client)
    */
-  def getApiVersion(): String = wmjclient.getApiVersion
+  def getApiVersion(): String = WmClient.API_VERSION
 
   /**
    * @return the sizes of the WURFL Microservice client cache. The returned array has two elements:
@@ -173,6 +173,12 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
 }
 
 object WmClient {
+
+  // Scala client's own API version. Keep in step with the version in pom.xml / build.sbt.
+  val API_VERSION: String = "2.2.0"
+
   def apply(scheme: String, host: String, port: String, baseUri: String): WmClient =
-    new WmClient(com.scientiamobile.wurfl.wmclient.WmClient.create(scheme, host, port, baseUri))
+  // Prepend the Scala token so the WM server can tell Scala traffic apart from the wrapped Java client.
+    new WmClient(com.scientiamobile.wurfl.wmclient.WmClient.create(
+      scheme, host, port, baseUri, s"scala-wmclient-api-$API_VERSION "))
 }

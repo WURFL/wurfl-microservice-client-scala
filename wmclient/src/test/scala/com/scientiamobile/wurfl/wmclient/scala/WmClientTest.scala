@@ -109,6 +109,14 @@ class WmClientTest extends AnyFlatSpec with Matchers {
     _client.destroyConnection()
   }
 
+  it should "report its own Scala API version" in {
+    // The Scala client owns its version; it must not forward the wrapped Java client's version.
+    _client = createTestClient()
+    _client.getApiVersion() shouldBe WmClient.API_VERSION
+    _client.getApiVersion() should not be empty
+    _client.destroyConnection()
+  }
+
   it should "perform a device detection using a User-Agent as input" in {
     _client = createTestClient()
     val ua = "Mozilla/5.0 (Linux; Android 14; SM-S921N Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/134.0.6998.135 Mobile Safari/537.36 DaumApps/8.1.2 DaumDevice/mobile"
