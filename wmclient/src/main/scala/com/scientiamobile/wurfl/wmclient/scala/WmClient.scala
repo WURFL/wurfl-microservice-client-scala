@@ -32,8 +32,15 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
    * Performs a device detection using an HTTP request object, as passed from Java Web applications.
    * Throws WmException In case a connection error occurs, malformed data are sent, or the given brand name parameter does not exist in WM server.
    *
+   * This method depends on the `javax.servlet` API, which is `provided`-scoped and not supplied
+   * transitively; callers must have a servlet API on their own classpath. It also uses the legacy
+   * `javax.servlet` namespace, so a `jakarta.servlet` request (Tomcat 10+, Spring 6 / Spring Boot 3)
+   * cannot be passed to it. Where you only have the headers, or you are on a Jakarta stack, prefer
+   * [[lookupHeaders]], which needs no servlet API.
+   *
    * @param request an instance of HTTPServletRequest
    * @return An object containing the device capabilities
+   * @see [[lookupHeaders]]
    */
   def lookupRequest(request: HttpServletRequest): Model#JSONDeviceData = wmjclient.lookupRequest(request)
 
