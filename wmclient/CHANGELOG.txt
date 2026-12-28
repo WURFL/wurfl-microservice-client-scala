@@ -5,6 +5,7 @@
 - Requests now send a "scala-wmclient-api-<version>" token in the User-Agent header, prepended to the Java client token
 - getApiVersion() now returns the Scala client's own version instead of forwarding the Java client's
 - Added setHTTPTimeout(connection, transfer) (seconds; <= 0 selects the default), forwarding to the Java client, which now applies default timeouts of 10s connect / 60s transfer. Behaviour change: a request to an unresponsive server now fails instead of hanging
+- Behaviour change (inherited from the Java client 3.0.0): setRequestedCapabilities now replaces both the static and the virtual selection on every call (a capability kind you do not name is cleared); previously an untouched or all-invalid kind kept its previous selection
 - Aligned the sbt and Maven builds (both now 3.0.0)
 - Updated the WURFL Microservice Java client dependency to 3.0.0
 
