@@ -27,10 +27,10 @@ object Example {
       println("Detecting device for user-agent: " + ua)
       // Perform a device detection calling WM server API
       val device = client.lookupUseragent(ua)
-      // Applicative error, ie: invalid input provided
-      if (device.error != null && device.error.length > 0) println("An error occurred: " + device.error)
-      else { // Let's get the device capabilities and print some of them
-        val capabilities = device.capabilities
+      // Let's get the device capabilities and print some of them.
+      // (The Java-based client throws a WmException on a lookup error, so there is no
+      // error object to inspect here; the error path is the catch block below.)
+      val capabilities = device.capabilities
         println("Detected device WURFL ID: " + capabilities.get("wurfl_id"))
         println("Device brand & model: " + capabilities.get("brand_name") + " " + capabilities.get("model_name"))
         println("Detected device form factor: " + capabilities.get("form_factor"))
@@ -44,7 +44,6 @@ object Example {
           val k = it.next
           println(k + ": " + capabilities.get(k))
         }
-      }
       // Get all the device manufacturers, and print the first twenty
       val limit = 20
       val deviceMakes = client.getAllDeviceMakes
@@ -57,10 +56,11 @@ object Example {
       // Now call the WM server to get all device model and marketing names produced by Apple
       println("Print all Model for the Apple Brand")
       val devNames = client.getAllDevicesForMake("Apple")
-      // Sort ModelMktName objects by their model name
-      devNames.sortWith(_.modelName >= _.modelName)
+      // Sort ModelMktName objects by their model name (ascending). sortWith returns a
+      // new array rather than sorting in place, so keep the result and iterate over it.
+      val sortedDevNames = devNames.sortWith(_.modelName < _.modelName)
 
-      for (modelMktName <- devNames) {
+      for (modelMktName <- sortedDevNames) {
         printf(" - %s %s\n", modelMktName.modelName, modelMktName.marketingName)
       }
       // Now call the WM server to get all operative system names
