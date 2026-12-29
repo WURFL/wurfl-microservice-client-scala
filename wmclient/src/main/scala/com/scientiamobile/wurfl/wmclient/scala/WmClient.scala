@@ -30,22 +30,29 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
 
   /**
    * Performs a device detection using an HTTP request object, as passed from Java Web applications.
-   * Throws WmException In case a connection error occurs, malformed data are sent, or the given brand name parameter does not exist in WM server.
+   * Throws WmException in case a connection error occurs or malformed data are received from the server.
+   *
+   * This method depends on the `javax.servlet` API, which is `provided`-scoped and not supplied
+   * transitively; callers must have a servlet API on their own classpath. It also uses the legacy
+   * `javax.servlet` namespace, so a `jakarta.servlet` request (Tomcat 10+, Spring 6 / Spring Boot 3)
+   * cannot be passed to it. Where you only have the headers, or you are on a Jakarta stack, prefer
+   * [[lookupHeaders]], which needs no servlet API.
    *
    * @param request an instance of HTTPServletRequest
    * @return An object containing the device capabilities
+   * @see [[lookupHeaders]]
    */
   def lookupRequest(request: HttpServletRequest): Model#JSONDeviceData = wmjclient.lookupRequest(request)
 
   /**
    * @return A JSONInfoData instance holding the capabilities exposed from WM server, the headers used for device detection, WURFL file and API version.
-   *         Throws WmException In case a connection error occurs, malformed data are sent, or the given brand name parameter does not exist in WM server.
+   *         Throws WmException in case a connection error occurs or malformed data are received from the server.
    */
   def getInfo(): Model#JSONInfoData = wmjclient.getInfo
 
   /**
    * Returns the device matching the given WURFL ID.
-   * Throws WmException In case a connection error occurs, malformed data are sent, or the given brand name parameter does not exist in WM server.
+   * Throws WmException in case the WURFL ID is null, empty or unknown, a connection error occurs, or malformed data are received from the server.
    *
    * @param deviceId a WURFL device identifier
    * @return An object containing the device capabilities
@@ -55,16 +62,16 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
   /**
    * Performs a device detection using a map containing the http request headers.
    * Headers are handled as case insensitive (ie: header name "User-Agent" is equal to "UsEr-aGent")
-   * Throws WmException In case a connection error occurs, malformed data are sent, or the given brand name parameter does not exist in WM server.
+   * Throws WmException in case a connection error occurs or malformed data are received from the server.
    *
-   * @param headers an instance of HTTPServletRequest
+   * @param headers a map of HTTP header names to values
    * @return An object containing the device capabilities
    */
   def lookupHeaders (headers: util.Map[String, String]): Model#JSONDeviceData = wmjclient.lookupHeaders(headers)
 
   /**
-   * @return getAllDeviceMakes returns a string array of all devices brand_name capabilities in WM server. Throws WmException In case a connection error occurs, malformed data are sent,
-   *         or the given brand name parameter does not exist in WM server.
+   * @return a string array of all device brand_name values known to the WM server. Throws WmException in case a connection error occurs
+   *         or malformed data are received from the server.
    */
   def getAllDeviceMakes(): Array[String] = wmjclient.getAllDeviceMakes
 
@@ -76,17 +83,17 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
   def getAllDevicesForMake(make: String): Array[com.scientiamobile.wurfl.wmclient.Model.JSONModelMktName] = wmjclient.getAllDevicesForMake(make)
 
   /**
-   * @return an array of all devices device_os capabilities in WM server. Throws WmException In case a connection error occurs, malformed data are sent,
-   *         or the given brand name parameter does not exist in WM server.
+   * @return an array of all device_os values known to the WM server. Throws WmException in case a connection error occurs
+   *         or malformed data are received from the server.
    */
   def getAllOSes(): Array[String] = wmjclient.getAllOSes
 
   /**
-   * returns a slice
+   * Returns the known versions of the given device OS.
    *
    * @param osName a device OS name
-   * @return an array containing device_os_version for the given os_name. Throws WmException In case a connection error occurs, malformed data are sent,
-   *         or the given brand name parameter does not exist in WM server.
+   * @return an array containing the device_os_version values for the given os_name. Throws WmException in case a connection error occurs,
+   *         or malformed data are received from the server.
    */
   def getAllVersionsForOS(osName: String): Array[String] = wmjclient.getAllVersionsForOS(osName)
 
@@ -95,6 +102,14 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
    * @param size the desired cache size
    */
   def setCacheSize(size: Int) = wmjclient.setCacheSize(size)
+
+  /**
+   * Sets the connection and transfer timeouts, in seconds, used on every request.
+   * A value &lt;= 0 selects the default (10s connection, 60s transfer). Forwards to the Java client.
+   * @param connection connection timeout in seconds
+   * @param transfer transfer timeout in seconds
+   */
+  def setHTTPTimeout(connection: Int, transfer: Int): Unit = wmjclient.setHTTPTimeout(connection, transfer)
 
   /**
    * Sets the list of static capabilities that WURFL microservice client will return with each device detection request
@@ -120,11 +135,17 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
    */
   def hasVirtualCapability(vcapName: String): Boolean = wmjclient.hasVirtualCapability(vcapName)
 
+  /**
+   * Sets the capabilities (static and virtual together) that the client will request on every device
+   * detection, replacing any previously set selection. Passing null clears the selection, so the server
+   * returns all available capabilities. Changing the selection clears the client caches.
+   * @param capsList the capabilities to request, or null to request them all
+   */
   def setRequestedCapabilities(capsList: Array[String]) = wmjclient.setRequestedCapabilities(capsList)
 
   /**
    * Deallocates all resources used by client. All subsequent usage of client will result in a WmException (you need to create the client again
-   * with a call to WmClient.apply. Throws WmException In case a connection error occurs, malformed data are sent, or the given brand name parameter does not exist in WM server.
+   * with a call to WmClient.apply). Throws WmException in case the client resources cannot be released.
    *
    */
   def destroyConnection() = wmjclient.destroyConnection
@@ -151,8 +172,8 @@ class WmClient(private var wmjclient: com.scientiamobile.wurfl.wmclient.WmClient
 
   /**
    * @return the sizes of the WURFL Microservice client cache. The returned array has two elements:
-   *         the first one is the one used with headers/request/user-agent lookups,
-   *         the second one is the one used with deviceID lookup.
+   *         the first one is the one used with deviceID lookups,
+   *         the second one is the one used with headers/request/user-agent lookups.
    */
   def getActualCacheSizes(): Array[Int] = wmjclient.getActualCacheSizes
 

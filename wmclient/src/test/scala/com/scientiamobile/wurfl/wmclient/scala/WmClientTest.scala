@@ -24,12 +24,10 @@ import org.apache.commons.collections4.MapUtils
 import org.apache.commons.collections4.iterators.{EmptyIterator, IteratorEnumeration}
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.flatspec.AnyFlatSpec
-import org.testng.annotations.{BeforeClass, Test}
 
 import scala.collection.immutable.HashMap
 import scala.collection.mutable
 
-@Test
 class WmClientTest extends AnyFlatSpec with Matchers {
 
   import com.scientiamobile.wurfl.wmclient.WmException
@@ -37,7 +35,6 @@ class WmClientTest extends AnyFlatSpec with Matchers {
 
   var _client: WmClient = null
 
-  @BeforeClass
   @throws[WmException]
   def createTestClient(): WmClient = {
     var host = "localhost"
@@ -114,6 +111,16 @@ class WmClientTest extends AnyFlatSpec with Matchers {
     _client = createTestClient()
     _client.getApiVersion() shouldBe WmClient.API_VERSION
     _client.getApiVersion() should not be empty
+    _client.destroyConnection()
+  }
+
+  it should "set HTTP timeouts and keep working" in {
+    // setHTTPTimeout forwards to the Java client; custom and default (<= 0) values both leave the client usable.
+    _client = createTestClient()
+    _client.setHTTPTimeout(5, 15)
+    assert(_client.getInfo() != null)
+    _client.setHTTPTimeout(0, 0)
+    assert(_client.getInfo() != null)
     _client.destroyConnection()
   }
 
@@ -228,7 +235,7 @@ class WmClientTest extends AnyFlatSpec with Matchers {
       catch {
         case e: WmException =>
           exc = true
-          assert(e.getMessage.contains("device is missing"))
+          assert(e.getMessage.contains("null or empty"))
       }
       finally {
         _client.destroyConnection()
