@@ -1,8 +1,16 @@
-2.2.0 - December 22, 2026
+3.0.0 - December 22, 2026
 ----------------------------------------------
+- BREAKING: device mtime is now a Long (was Int), inherited from the WURFL Microservice Java client 3.0.0; lookup results expose it via the Java JSONDeviceData, and Scala does not narrow Long to Int automatically, so code reading device.mtime as an Int must use .toInt
 - Added getCacheStats() / resetCacheStats(), wrapping the WURFL Microservice Java client cache statistics API
-- Aligned the sbt and Maven builds (both now 2.2.0)
-- Updated the WURFL Microservice Java client dependency to 2.2.0
+- Requests now send a "scala-wmclient-api-<version>" token in the User-Agent header, prepended to the Java client token
+- getApiVersion() now returns the Scala client's own version instead of forwarding the Java client's
+- Added setHTTPTimeout(connection, transfer) (seconds; <= 0 selects the default), forwarding to the Java client, which now applies default timeouts of 10s connect / 60s transfer. Behaviour change: a request to an unresponsive server now fails instead of hanging
+- Behaviour change (inherited from the Java client 3.0.0): setRequestedCapabilities now replaces both the static and the virtual selection on every call (a capability kind you do not name is cleared); previously an untouched or all-invalid kind kept its previous selection
+- The javax.servlet-api dependency is now declared 'provided' (the Java client 3.0.0 made it 'provided', so it no longer arrives transitively). It is no longer forced onto consumers: those that do not use lookupRequest(HttpServletRequest) are unaffected, and those that do must have a servlet API on their own classpath. lookupRequest is not deprecated, but its Scaladoc now recommends lookupHeaders(Map), which needs no servlet API and works on both javax and jakarta stacks
+- Aligned the sbt and Maven builds (both now 3.0.0)
+- Updated the WURFL Microservice Java client dependency to 3.0.0
+- Example and Scaladoc fixes
+- Updated test tooling
 
 2.1.0
 ----------------------------------------------
