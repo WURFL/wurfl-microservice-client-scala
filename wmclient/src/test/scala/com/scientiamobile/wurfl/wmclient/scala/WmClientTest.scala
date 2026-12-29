@@ -24,12 +24,10 @@ import org.apache.commons.collections4.MapUtils
 import org.apache.commons.collections4.iterators.{EmptyIterator, IteratorEnumeration}
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.flatspec.AnyFlatSpec
-import org.testng.annotations.{BeforeClass, Test}
 
 import scala.collection.immutable.HashMap
 import scala.collection.mutable
 
-@Test
 class WmClientTest extends AnyFlatSpec with Matchers {
 
   import com.scientiamobile.wurfl.wmclient.WmException
@@ -37,7 +35,6 @@ class WmClientTest extends AnyFlatSpec with Matchers {
 
   var _client: WmClient = null
 
-  @BeforeClass
   @throws[WmException]
   def createTestClient(): WmClient = {
     var host = "localhost"
@@ -238,7 +235,7 @@ class WmClientTest extends AnyFlatSpec with Matchers {
       catch {
         case e: WmException =>
           exc = true
-          assert(e.getMessage.contains("device is missing"))
+          assert(e.getMessage.contains("null or empty"))
       }
       finally {
         _client.destroyConnection()
