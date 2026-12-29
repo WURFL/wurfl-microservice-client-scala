@@ -238,7 +238,7 @@ class WmClientTest extends AnyFlatSpec with Matchers {
       catch {
         case e: WmException =>
           exc = true
-          assert(e.getMessage.contains("device is missing"))
+          assert(e.getMessage.contains("null or empty"))
       }
       finally {
         _client.destroyConnection()
