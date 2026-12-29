@@ -10,6 +10,7 @@
 - Aligned the sbt and Maven builds (both now 3.0.0)
 - Updated the WURFL Microservice Java client dependency to 3.0.0
 - Example and Scaladoc fixes
+- Updated test tooling
 
 2.1.0
 ----------------------------------------------

@@ -13,6 +13,4 @@ libraryDependencies += "com.scientiamobile.wurflmicroservice" % "wurfl-microserv
 // as 'provided' (not transitive), so declare it here too, 'provided', so it is not forced onto Scala
 // consumers either; users of lookupHeaders(Map) need no servlet API.
 libraryDependencies += "javax.servlet" % "servlet-api" % "2.5" % "provided"
-libraryDependencies += "org.scalatest" %% "scalatest" %"3.1.0" % "test"
-libraryDependencies += "org.testng" % "testng" %"5.14.10" % "test"
-libraryDependencies += "junit" % "junit" %"4.8.1" % "test"
+libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.19" % "test"
